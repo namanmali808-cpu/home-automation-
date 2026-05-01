@@ -1,191 +1,294 @@
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>home</title>
+
+<h2 class="sr-only">Home Automation Dashboard with timer and light sequence controls</h2>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial;background:#0f0f23;color:white;padding:16px}
-h2{text-align:center;color:#e94560;margin-bottom:4px;font-size:22px}
-.sub{text-align:center;color:#888;font-size:12px;margin-bottom:16px}
-.all-off{width:100%;padding:14px;background:#e94560;border:none;color:white;
-         border-radius:12px;font-size:16px;font-weight:bold;cursor:pointer;margin-bottom:10px}
-.voice-btn{width:100%;padding:12px;background:#185FA5;border:none;color:white;
-           border-radius:12px;font-size:15px;cursor:pointer;margin-bottom:14px}
-.card{background:#1a1a3e;border-radius:14px;padding:14px;margin-bottom:12px;
-      border:1px solid #2a2a5e}
-.card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.device-name{font-size:15px;font-weight:bold}
-.status{font-size:11px;padding:3px 10px;border-radius:20px}
-.on{background:#1a4a2e;color:#4ecca3}
-.off{background:#4a1a2e;color:#e94560}
-.btn-row{display:flex;gap:8px;margin-bottom:10px}
-.btn{flex:1;padding:10px;border:none;border-radius:10px;font-size:14px;
-     font-weight:bold;cursor:pointer}
-.btn-on{background:#4ecca3;color:#0f0f23}
-.btn-off{background:#e94560;color:white}
-.timer-row{display:flex;gap:6px}
-.timer-row input{flex:1;padding:6px 10px;background:#0f0f23;border:1px solid #2a2a5e;
-                 color:white;border-radius:8px;font-size:13px}
-.timer-row button{padding:6px 12px;background:#534AB7;border:none;color:white;
-                  border-radius:8px;font-size:12px;cursor:pointer}
-.tip{text-align:center;color:#555;font-size:11px;margin-top:10px}
+body{font-family:var(--font-sans);padding:16px;background:transparent}
+.header{text-align:center;margin-bottom:20px;padding-bottom:16px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.header h1{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.header p{font-size:13px;color:var(--color-text-secondary);margin-top:4px}
+.status-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.stat{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px;text-align:center}
+.stat-val{font-size:22px;font-weight:500;color:var(--color-text-primary)}
+.stat-lbl{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.action-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+button{cursor:pointer;border-radius:var(--border-radius-md);font-size:13px;font-weight:500;padding:10px 12px;border:0.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-primary)}
+button:hover{background:var(--color-background-secondary)}
+button:active{transform:scale(0.98)}
+.btn-danger{border-color:var(--color-border-danger);color:var(--color-text-danger)}
+.btn-danger:hover{background:var(--color-background-danger)}
+.btn-info{border-color:var(--color-border-info);color:var(--color-text-info)}
+.btn-info:hover{background:var(--color-background-info)}
+.btn-success{border-color:var(--color-border-success);color:var(--color-text-success)}
+.btn-success:hover{background:var(--color-background-success)}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px;margin-bottom:10px}
+.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.device-info{display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--color-background-secondary);border:0.5px solid var(--color-border-secondary)}
+.dot.on{background:#639922;border-color:#3B6D11}
+.device-name{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.badge{font-size:11px;padding:2px 8px;border-radius:var(--border-radius-md)}
+.badge-on{background:var(--color-background-success);color:var(--color-text-success)}
+.badge-off{background:var(--color-background-secondary);color:var(--color-text-secondary)}
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.timer-row{display:flex;gap:6px;align-items:center}
+.timer-row input{flex:1;padding:6px 10px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary);border-radius:var(--border-radius-md);font-size:13px}
+.timer-badge{font-size:11px;color:var(--color-text-warning);margin-top:4px;min-height:16px}
+.seq-section{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px;margin-bottom:10px}
+.seq-title{font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:10px}
+.seq-lights{display:flex;gap:8px;margin-bottom:12px;justify-content:center}
+.seq-dot{width:32px;height:32px;border-radius:50%;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;color:var(--color-text-secondary);transition:background 0.3s}
+.seq-dot.active{background:#639922;border-color:#3B6D11;color:#EAF3DE}
+.seq-controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+.speed-row{display:flex;align-items:center;gap:8px}
+.speed-row label{font-size:12px;color:var(--color-text-secondary);white-space:nowrap}
+.speed-row input{flex:1}
+.speed-row span{font-size:12px;color:var(--color-text-primary);min-width:32px}
 </style>
-</head>
-<body>
-<h2>🏠 home</h2>
-<p class="sub">Home Automation Dashboard</p>
 
-<button class="all-off" onclick="allOff()">⬛ Sab Band Karo</button>
-<button class="voice-btn" onclick="startVoice()">🎤 Voice Command</button>
-
-<div class="card">
-  <div class="card-top">
-    <span class="device-name">💡 Living Room Light</span>
-    <span class="status off" id="s1">OFF</span>
-  </div>
-  <div class="btn-row">
-    <button class="btn btn-on" onclick="setRelay('r1', true)">ON</button>
-    <button class="btn btn-off" onclick="setRelay('r1', false)">OFF</button>
-  </div>
-  <div class="timer-row">
-    <input type="number" id="t1" placeholder="Timer (minutes)" min="1">
-    <button onclick="setTimer('r1','t1')">⏱ Set</button>
-  </div>
+<div class="header">
+  <h1>Mera Ghar</h1>
+  <p id="conn-status">Firebase se connect ho raha hai...</p>
 </div>
 
-<div class="card">
-  <div class="card-top">
-    <span class="device-name">💡 Bedroom Light</span>
-    <span class="status off" id="s2">OFF</span>
-  </div>
-  <div class="btn-row">
-    <button class="btn btn-on" onclick="setRelay('r2', true)">ON</button>
-    <button class="btn btn-off" onclick="setRelay('r2', false)">OFF</button>
-  </div>
-  <div class="timer-row">
-    <input type="number" id="t2" placeholder="Timer (minutes)" min="1">
-    <button onclick="setTimer('r2','t2')">⏱ Set</button>
-  </div>
+<div class="status-bar">
+  <div class="stat"><div class="stat-val" id="on-count">0</div><div class="stat-lbl">ON hain</div></div>
+  <div class="stat"><div class="stat-val" id="timer-count">0</div><div class="stat-lbl">Timers</div></div>
+  <div class="stat"><div class="stat-val" id="seq-status">Off</div><div class="stat-lbl">Sequence</div></div>
 </div>
 
-<div class="card">
-  <div class="card-top">
-    <span class="device-name">🌀 Fan</span>
-    <span class="status off" id="s3">OFF</span>
-  </div>
-  <div class="btn-row">
-    <button class="btn btn-on" onclick="setRelay('r3', true)">ON</button>
-    <button class="btn btn-off" onclick="setRelay('r3', false)">OFF</button>
-  </div>
-  <div class="timer-row">
-    <input type="number" id="t3" placeholder="Timer (minutes)" min="1">
-    <button onclick="setTimer('r3','t3')">⏱ Set</button>
-  </div>
+<div class="action-row">
+  <button class="btn-danger" onclick="allOff()">Sab band karo</button>
+  <button class="btn-success" onclick="allOn()">Sab chalu karo</button>
+  <button class="btn-info" onclick="startVoice()">Mic se bolkar control</button>
+  <button onclick="sendPrompt('Mujhe aur features chahiye home automation mein')">Aur features</button>
 </div>
 
-<div class="card">
-  <div class="card-top">
-    <span class="device-name">💡 Bathroom Light</span>
-    <span class="status off" id="s4">OFF</span>
+<div class="card" id="card-r1">
+  <div class="card-header">
+    <div class="device-info"><div class="dot" id="dot-r1"></div><span class="device-name">Living Room Light</span></div>
+    <span class="badge badge-off" id="badge-r1">OFF</span>
   </div>
   <div class="btn-row">
-    <button class="btn btn-on" onclick="setRelay('r4', true)">ON</button>
-    <button class="btn btn-off" onclick="setRelay('r4', false)">OFF</button>
+    <button class="btn-success" onclick="setRelay('r1',true)">ON karo</button>
+    <button class="btn-danger" onclick="setRelay('r1',false)">OFF karo</button>
   </div>
   <div class="timer-row">
-    <input type="number" id="t4" placeholder="Timer (minutes)" min="1">
-    <button onclick="setTimer('r4','t4')">⏱ Set</button>
+    <input type="number" id="t-r1" placeholder="Timer (minutes)" min="1" max="120">
+    <button onclick="setTimer('r1')">Set karo</button>
+    <button onclick="clearTimer('r1')">Cancel</button>
   </div>
+  <div class="timer-badge" id="tb-r1"></div>
 </div>
 
-<p class="tip">Voice: "fan on" / "light one off" / "sab band"</p>
+<div class="card" id="card-r2">
+  <div class="card-header">
+    <div class="device-info"><div class="dot" id="dot-r2"></div><span class="device-name">Bedroom Light</span></div>
+    <span class="badge badge-off" id="badge-r2">OFF</span>
+  </div>
+  <div class="btn-row">
+    <button class="btn-success" onclick="setRelay('r2',true)">ON karo</button>
+    <button class="btn-danger" onclick="setRelay('r2',false)">OFF karo</button>
+  </div>
+  <div class="timer-row">
+    <input type="number" id="t-r2" placeholder="Timer (minutes)" min="1" max="120">
+    <button onclick="setTimer('r2')">Set karo</button>
+    <button onclick="clearTimer('r2')">Cancel</button>
+  </div>
+  <div class="timer-badge" id="tb-r2"></div>
+</div>
+
+<div class="card" id="card-r3">
+  <div class="card-header">
+    <div class="device-info"><div class="dot" id="dot-r3"></div><span class="device-name">Fan</span></div>
+    <span class="badge badge-off" id="badge-r3">OFF</span>
+  </div>
+  <div class="btn-row">
+    <button class="btn-success" onclick="setRelay('r3',true)">ON karo</button>
+    <button class="btn-danger" onclick="setRelay('r3',false)">OFF karo</button>
+  </div>
+  <div class="timer-row">
+    <input type="number" id="t-r3" placeholder="Timer (minutes)" min="1" max="120">
+    <button onclick="setTimer('r3')">Set karo</button>
+    <button onclick="clearTimer('r3')">Cancel</button>
+  </div>
+  <div class="timer-badge" id="tb-r3"></div>
+</div>
+
+<div class="card" id="card-r4">
+  <div class="card-header">
+    <div class="device-info"><div class="dot" id="dot-r4"></div><span class="device-name">Bathroom Light</span></div>
+    <span class="badge badge-off" id="badge-r4">OFF</span>
+  </div>
+  <div class="btn-row">
+    <button class="btn-success" onclick="setRelay('r4',true)">ON karo</button>
+    <button class="btn-danger" onclick="setRelay('r4',false)">OFF karo</button>
+  </div>
+  <div class="timer-row">
+    <input type="number" id="t-r4" placeholder="Timer (minutes)" min="1" max="120">
+    <button onclick="setTimer('r4')">Set karo</button>
+    <button onclick="clearTimer('r4')">Cancel</button>
+  </div>
+  <div class="timer-badge" id="tb-r4"></div>
+</div>
+
+<div class="seq-section">
+  <div class="seq-title">Light Sequence — Series mein chalao</div>
+  <div class="seq-lights">
+    <div class="seq-dot" id="sd-r1">L1</div>
+    <div class="seq-dot" id="sd-r2">L2</div>
+    <div class="seq-dot" id="sd-r3">Fan</div>
+    <div class="seq-dot" id="sd-r4">L4</div>
+  </div>
+  <div class="speed-row" style="margin-bottom:10px">
+    <label>Speed:</label>
+    <input type="range" id="seq-speed" min="200" max="2000" step="100" value="800">
+    <span id="speed-val">0.8s</span>
+  </div>
+  <div class="seq-controls">
+    <button class="btn-success" onclick="startSeq('forward')">Aage</button>
+    <button class="btn-info" onclick="startSeq('bounce')">Bounce</button>
+    <button class="btn-danger" onclick="stopSeq()">Stop</button>
+  </div>
+</div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
 import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-database.js";
 
-const firebaseConfig = {
-  apiKey: "AIzaSyDSAXidlceTYYiW4UpYcEfcMu9vAzNliFc",
-  authDomain: "home-1402e.firebaseapp.com",
-  databaseURL: "https://home-1402e-default-rtdb.firebaseio.com",
-  projectId: "home-1402e",
-  storageBucket: "home-1402e.firebasestorage.app",
-  messagingSenderId: "667560681546",
-  appId: "1:667560681546:web:390ffad1ad7746e9a986b3"
+const cfg = {
+  apiKey:"AIzaSyDSAXidlceTYYiW4UpYcEfcMu9vAzNliFc",
+  authDomain:"home-1402e.firebaseapp.com",
+  databaseURL:"https://home-1402e-default-rtdb.firebaseio.com",
+  projectId:"home-1402e",
+  storageBucket:"home-1402e.firebasestorage.app",
+  messagingSenderId:"667560681546",
+  appId:"1:667560681546:web:390ffad1ad7746e9a986b3"
 };
 
-const app = initializeApp(firebaseConfig);
+const app = initializeApp(cfg);
 const db = getDatabase(app);
 
-var timers = {};
+var states={r1:false,r2:false,r3:false,r4:false};
+var timers={};
+var timerEnd={};
+var seqInterval=null;
+var seqIdx=0;
+var seqDir=1;
 
-// Status update karo screen pe
-function updateStatus(relay, state) {
-  var num = relay.replace('r','');
-  var el = document.getElementById('s'+num);
-  el.textContent = state ? 'ON' : 'OFF';
-  el.className = 'status ' + (state ? 'on' : 'off');
+function updateUI(relay,state){
+  states[relay]=state;
+  var dot=document.getElementById('dot-'+relay);
+  var badge=document.getElementById('badge-'+relay);
+  var sd=document.getElementById('sd-'+relay);
+  if(dot) dot.className='dot'+(state?' on':'');
+  if(badge){badge.textContent=state?'ON':'OFF';badge.className='badge '+(state?'badge-on':'badge-off');}
+  if(sd) sd.className='seq-dot'+(state?' active':'');
+  var onC=Object.values(states).filter(Boolean).length;
+  document.getElementById('on-count').textContent=onC;
 }
 
-// Firebase se real-time status lo
-['r1','r2','r3','r4'].forEach(function(relay) {
-  onValue(ref(db, 'relays/' + relay), function(snapshot) {
-    var state = snapshot.val();
-    updateStatus(relay, state);
+['r1','r2','r3','r4'].forEach(function(r){
+  onValue(ref(db,'relays/'+r),function(snap){
+    updateUI(r,snap.val()===true);
   });
 });
 
-// Relay set karo
-window.setRelay = function(relay, state) {
-  set(ref(db, 'relays/' + relay), state);
+document.getElementById('conn-status').textContent='Firebase connected — live control';
+
+window.setRelay=function(relay,state){
+  set(ref(db,'relays/'+relay),state);
 };
 
-// Sab band karo
-window.allOff = function() {
-  ['r1','r2','r3','r4'].forEach(function(r) {
-    set(ref(db, 'relays/' + r), false);
-  });
+window.allOff=function(){
+  ['r1','r2','r3','r4'].forEach(function(r){set(ref(db,'relays/'+r),false);});
 };
 
-// Timer
-window.setTimer = function(relay, inputId) {
-  var mins = parseInt(document.getElementById(inputId).value);
-  if (!mins || mins < 1) { alert('Minutes daalo!'); return; }
-  set(ref(db, 'relays/' + relay), true);
-  if (timers[relay]) clearTimeout(timers[relay]);
-  timers[relay] = setTimeout(function() {
-    set(ref(db, 'relays/' + relay), false);
-  }, mins * 60000);
-  alert(mins + ' minute mein band ho jaayega!');
+window.allOn=function(){
+  ['r1','r2','r3','r4'].forEach(function(r){set(ref(db,'relays/'+r),true);});
 };
 
-// Voice Command
-window.startVoice = function() {
-  if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
-    alert('Chrome browser use karo!'); return;
-  }
-  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  var rec = new SR();
-  rec.lang = 'en-US';
-  rec.onresult = function(e) {
-    var t = e.results[0][0].transcript.toLowerCase();
-    var relay = '';
-    if (t.includes('one') || t.includes('living'))   relay = 'r1';
-    else if (t.includes('two') || t.includes('bedroom')) relay = 'r2';
-    else if (t.includes('fan') || t.includes('three'))   relay = 'r3';
-    else if (t.includes('four') || t.includes('bathroom')) relay = 'r4';
+window.setTimer=function(relay){
+  var mins=parseInt(document.getElementById('t-'+relay).value);
+  if(!mins||mins<1){alert('Minutes daalo!');return;}
+  set(ref(db,'relays/'+relay),true);
+  if(timers[relay]) clearTimeout(timers[relay]);
+  var endTime=Date.now()+mins*60000;
+  timerEnd[relay]=endTime;
+  timers[relay]=setTimeout(function(){
+    set(ref(db,'relays/'+relay),false);
+    delete timers[relay];
+    delete timerEnd[relay];
+    document.getElementById('tb-'+relay).textContent='';
+    document.getElementById('timer-count').textContent=Object.keys(timers).length;
+  },mins*60000);
+  document.getElementById('timer-count').textContent=Object.keys(timers).length;
+  updateTimerBadge(relay);
+};
 
-    if (t.includes('sab band') || t.includes('all off')) {
-      window.allOff();
-    } else if (relay) {
-      window.setRelay(relay, t.includes('on'));
+window.clearTimer=function(relay){
+  if(timers[relay]){clearTimeout(timers[relay]);delete timers[relay];delete timerEnd[relay];}
+  document.getElementById('tb-'+relay).textContent='';
+  document.getElementById('timer-count').textContent=Object.keys(timers).length;
+};
+
+function updateTimerBadge(relay){
+  if(!timerEnd[relay]) return;
+  var rem=Math.round((timerEnd[relay]-Date.now())/1000);
+  if(rem<=0){document.getElementById('tb-'+relay).textContent='';return;}
+  var m=Math.floor(rem/60), s=rem%60;
+  document.getElementById('tb-'+relay).textContent='Band hoga: '+m+'m '+s+'s mein';
+  setTimeout(function(){updateTimerBadge(relay);},1000);
+}
+
+var relays=['r1','r2','r3','r4'];
+
+window.startSeq=function(mode){
+  stopSeq();
+  seqIdx=0; seqDir=1;
+  var speed=parseInt(document.getElementById('seq-speed').value);
+  document.getElementById('seq-status').textContent='On';
+  seqInterval=setInterval(function(){
+    allOff();
+    set(ref(db,'relays/'+relays[seqIdx]),true);
+    if(mode==='forward'){
+      seqIdx=(seqIdx+1)%4;
+    } else {
+      seqIdx+=seqDir;
+      if(seqIdx>=3||seqIdx<=0) seqDir*=-1;
     }
+  },speed);
+};
+
+window.stopSeq=function(){
+  if(seqInterval) clearInterval(seqInterval);
+  seqInterval=null;
+  document.getElementById('seq-status').textContent='Off';
+};
+
+document.getElementById('seq-speed').addEventListener('input',function(){
+  var v=parseInt(this.value);
+  document.getElementById('speed-val').textContent=(v/1000).toFixed(1)+'s';
+});
+
+window.startVoice=function(){
+  if(!('webkitSpeechRecognition' in window||'SpeechRecognition' in window)){
+    alert('Chrome browser use karo!');return;
+  }
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  var rec=new SR();
+  rec.lang='en-US';
+  rec.onresult=function(e){
+    var t=e.results[0][0].transcript.toLowerCase();
+    var relay='';
+    if(t.includes('one')||t.includes('living')) relay='r1';
+    else if(t.includes('two')||t.includes('bedroom')) relay='r2';
+    else if(t.includes('fan')||t.includes('three')) relay='r3';
+    else if(t.includes('four')||t.includes('bathroom')) relay='r4';
+    if(t.includes('sab band')||t.includes('all off')) allOff();
+    else if(t.includes('sab on')||t.includes('all on')) allOn();
+    else if(relay) setRelay(relay,t.includes('on'));
   };
   rec.start();
-  alert('Bolo abhi! Jaise: "fan on" ya "light one off"');
+  alert('Bolo! Jaise: "fan on" / "light one off" / "sab band"');
 };
 </script>
-</body>
-</html>
