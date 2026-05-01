@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>home</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial;background:#0f0f23;color:white;padding:16px}
+h2{text-align:center;color:#e94560;margin-bottom:4px;font-size:22px}
+.sub{text-align:center;color:#888;font-size:12px;margin-bottom:16px}
+.all-off{width:100%;padding:14px;background:#e94560;border:none;color:white;
+         border-radius:12px;font-size:16px;font-weight:bold;cursor:pointer;margin-bottom:10px}
+.voice-btn{width:100%;padding:12px;background:#185FA5;border:none;color:white;
+           border-radius:12px;font-size:15px;cursor:pointer;margin-bottom:14px}
+.card{background:#1a1a3e;border-radius:14px;padding:14px;margin-bottom:12px;
+      border:1px solid #2a2a5e}
+.card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.device-name{font-size:15px;font-weight:bold}
+.status{font-size:11px;padding:3px 10px;border-radius:20px}
+.on{background:#1a4a2e;color:#4ecca3}
+.off{background:#4a1a2e;color:#e94560}
+.btn-row{display:flex;gap:8px;margin-bottom:10px}
+.btn{flex:1;padding:10px;border:none;border-radius:10px;font-size:14px;
+     font-weight:bold;cursor:pointer}
+.btn-on{background:#4ecca3;color:#0f0f23}
+.btn-off{background:#e94560;color:white}
+.timer-row{display:flex;gap:6px}
+.timer-row input{flex:1;padding:6px 10px;background:#0f0f23;border:1px solid #2a2a5e;
+                 color:white;border-radius:8px;font-size:13px}
+.timer-row button{padding:6px 12px;background:#534AB7;border:none;color:white;
+                  border-radius:8px;font-size:12px;cursor:pointer}
+.tip{text-align:center;color:#555;font-size:11px;margin-top:10px}
+</style>
+</head>
+<body>
+<h2>🏠 home</h2>
+<p class="sub">Home Automation Dashboard</p>
+
+<button class="all-off" onclick="allOff()">⬛ Sab Band Karo</button>
+<button class="voice-btn" onclick="startVoice()">🎤 Voice Command</button>
+
+<div class="card">
+  <div class="card-top">
+    <span class="device-name">💡 Living Room Light</span>
+    <span class="status off" id="s1">OFF</span>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-on" onclick="setRelay('r1', true)">ON</button>
+    <button class="btn btn-off" onclick="setRelay('r1', false)">OFF</button>
+  </div>
+  <div class="timer-row">
+    <input type="number" id="t1" placeholder="Timer (minutes)" min="1">
+    <button onclick="setTimer('r1','t1')">⏱ Set</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-top">
+    <span class="device-name">💡 Bedroom Light</span>
+    <span class="status off" id="s2">OFF</span>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-on" onclick="setRelay('r2', true)">ON</button>
+    <button class="btn btn-off" onclick="setRelay('r2', false)">OFF</button>
+  </div>
+  <div class="timer-row">
+    <input type="number" id="t2" placeholder="Timer (minutes)" min="1">
+    <button onclick="setTimer('r2','t2')">⏱ Set</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-top">
+    <span class="device-name">🌀 Fan</span>
+    <span class="status off" id="s3">OFF</span>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-on" onclick="setRelay('r3', true)">ON</button>
+    <button class="btn btn-off" onclick="setRelay('r3', false)">OFF</button>
+  </div>
+  <div class="timer-row">
+    <input type="number" id="t3" placeholder="Timer (minutes)" min="1">
+    <button onclick="setTimer('r3','t3')">⏱ Set</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-top">
+    <span class="device-name">💡 Bathroom Light</span>
+    <span class="status off" id="s4">OFF</span>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-on" onclick="setRelay('r4', true)">ON</button>
+    <button class="btn btn-off" onclick="setRelay('r4', false)">OFF</button>
+  </div>
+  <div class="timer-row">
+    <input type="number" id="t4" placeholder="Timer (minutes)" min="1">
+    <button onclick="setTimer('r4','t4')">⏱ Set</button>
+  </div>
+</div>
+
+<p class="tip">Voice: "fan on" / "light one off" / "sab band"</p>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDSAXidlceTYYiW4UpYcEfcMu9vAzNliFc",
+  authDomain: "home-1402e.firebaseapp.com",
+  databaseURL: "https://home-1402e-default-rtdb.firebaseio.com",
+  projectId: "home-1402e",
+  storageBucket: "home-1402e.firebasestorage.app",
+  messagingSenderId: "667560681546",
+  appId: "1:667560681546:web:390ffad1ad7746e9a986b3"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+var timers = {};
+
+// Status update karo screen pe
+function updateStatus(relay, state) {
+  var num = relay.replace('r','');
+  var el = document.getElementById('s'+num);
+  el.textContent = state ? 'ON' : 'OFF';
+  el.className = 'status ' + (state ? 'on' : 'off');
+}
+
+// Firebase se real-time status lo
+['r1','r2','r3','r4'].forEach(function(relay) {
+  onValue(ref(db, 'relays/' + relay), function(snapshot) {
+    var state = snapshot.val();
+    updateStatus(relay, state);
+  });
+});
+
+// Relay set karo
+window.setRelay = function(relay, state) {
+  set(ref(db, 'relays/' + relay), state);
+};
+
+// Sab band karo
+window.allOff = function() {
+  ['r1','r2','r3','r4'].forEach(function(r) {
+    set(ref(db, 'relays/' + r), false);
+  });
+};
+
+// Timer
+window.setTimer = function(relay, inputId) {
+  var mins = parseInt(document.getElementById(inputId).value);
+  if (!mins || mins < 1) { alert('Minutes daalo!'); return; }
+  set(ref(db, 'relays/' + relay), true);
+  if (timers[relay]) clearTimeout(timers[relay]);
+  timers[relay] = setTimeout(function() {
+    set(ref(db, 'relays/' + relay), false);
+  }, mins * 60000);
+  alert(mins + ' minute mein band ho jaayega!');
+};
+
+// Voice Command
+window.startVoice = function() {
+  if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+    alert('Chrome browser use karo!'); return;
+  }
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var rec = new SR();
+  rec.lang = 'en-US';
+  rec.onresult = function(e) {
+    var t = e.results[0][0].transcript.toLowerCase();
+    var relay = '';
+    if (t.includes('one') || t.includes('living'))   relay = 'r1';
+    else if (t.includes('two') || t.includes('bedroom')) relay = 'r2';
+    else if (t.includes('fan') || t.includes('three'))   relay = 'r3';
+    else if (t.includes('four') || t.includes('bathroom')) relay = 'r4';
+
+    if (t.includes('sab band') || t.includes('all off')) {
+      window.allOff();
+    } else if (relay) {
+      window.setRelay(relay, t.includes('on'));
+    }
+  };
+  rec.start();
+  alert('Bolo abhi! Jaise: "fan on" ya "light one off"');
+};
+</script>
+</body>
+</html>
